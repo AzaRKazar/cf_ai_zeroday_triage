@@ -56,8 +56,20 @@ try {
   assert.match(waiting.plan.text, /FAKE PLAN/);
   console.log("ok  exposed case pauses for approval");
 
+  const hoursLeft = (Date.parse(waiting.decideBy) - Date.now()) / 3_600_000;
+  assert.ok(hoursLeft > 23.9 && hoursLeft <= 24);
+  const outage = await client.call("startTriage", ["DEMO-2026-0002"]);
+  const unchecked = await waitFor(outage.caseId, "awaiting_approval");
+  assert.equal(unchecked.exposure.verdict, "exposed");
+  assert.equal(unchecked.decideBy, undefined);
+  assert.match(unchecked.exposure.gaps[0], /Active attacks were not checked/);
+  console.log("ok  a CISA outage is reported and does not block the result");
+  assert.equal(latest.cases[0].id, first.caseId);
+  console.log("ok  an attacked vulnerability stays above newer cases");
+
   await client.call("decide", [first.caseId, true]);
   await waitFor(first.caseId, "approved");
+  assert.equal(latest.cases[0].id, outage.caseId);
   await assert.rejects(client.call("decide", [first.caseId, false]));
   console.log("ok  approval is recorded once");
 

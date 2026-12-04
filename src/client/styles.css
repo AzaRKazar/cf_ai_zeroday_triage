@@ -124,6 +124,13 @@ button.icon { flex: none; width: 44px; padding: 0; font-size: 1.25rem; }
   letter-spacing: -0.035em;
   animation: rise 0.5s var(--ease);
 }
+.urgent {
+  margin: -8px -12px -8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--on-verdict);
+  color: #fff;
+}
 .body { display: grid; gap: 16px; padding: 24px; }
 .body ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .body li small { display: block; color: var(--muted); }

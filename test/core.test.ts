@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { dedupeEvent, dedupeStream } from "../src/lib/ai-stream";
+import { decisionDeadline, findActiveAttack } from "../src/lib/attacks";
 import { analyzeExposure, inRange } from "../src/lib/exposure";
 import { normalizeVulnId } from "../src/lib/osv";
 import { parseCycloneDx, parsePurl } from "../src/lib/sbom";
@@ -53,6 +54,32 @@ describe("analyzeExposure", () => {
     expect(analyzeExposure([], advisory).verdict).toBe("inconclusive");
     expect(analyzeExposure([lodash("1.0.0")], { affected: [], packageCount: 0, gaps: [] }).verdict).toBe("inconclusive");
     expect(analyzeExposure([lodash("4.17.21")], { ...advisory, gaps: ["alias failed"] }).verdict).toBe("inconclusive");
+  });
+});
+
+describe("active attacks", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const respond = (body: unknown, status = 200) => vi.stubGlobal("fetch", async () => Response.json(body, { status }));
+  const entry = { cveID: "CVE-0000-0001", dateAdded: "2026-01-02", knownRansomwareCampaignUse: "Known" };
+  const attack = { cveId: "CVE-0000-0001", listedOn: "2026-01-02", ransomware: true };
+
+  it("finds an advisory under any of its CVE IDs", async () => {
+    respond({ vulnerabilities: [entry] });
+    expect(await findActiveAttack(["CVE-0000-0009", "CVE-0000-0001"])).toEqual(attack);
+    expect(await findActiveAttack(["CVE-0000-0009"])).toBeNull();
+  });
+  it("fails instead of reporting no attack when the catalog is unusable", async () => {
+    respond({}, 503);
+    await expect(findActiveAttack(["CVE-0000-0001"])).rejects.toThrow("503");
+    respond({ vulnerabilities: [] });
+    await expect(findActiveAttack(["CVE-0000-0001"])).rejects.toThrow("empty");
+  });
+  it("gives 24 hours to decide unless the inventory is clear", () => {
+    const now = Date.parse("2026-01-02T00:00:00Z");
+    expect(decisionDeadline("exposed", attack, now)).toBe("2026-01-03T00:00:00.000Z");
+    expect(decisionDeadline("inconclusive", attack, now)).toBe("2026-01-03T00:00:00.000Z");
+    expect(decisionDeadline("no_match", attack, now)).toBeUndefined();
+    expect(decisionDeadline("exposed", null, now)).toBeUndefined();
   });
 });
 

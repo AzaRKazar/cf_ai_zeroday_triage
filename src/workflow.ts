@@ -3,14 +3,16 @@ import type { AgentWorkflowEvent, AgentWorkflowStep } from "agents/workflows";
 import { generateText } from "ai";
 import { NonRetryableError } from "cloudflare:workflows";
 import { createWorkersAI } from "workers-ai-provider";
+import { decisionDeadline, findActiveAttack } from "./lib/attacks";
 import { analyzeExposure } from "./lib/exposure";
 import { AdvisoryNotFound, fetchAdvisory } from "./lib/osv";
 import { MODEL, PLAN_SYSTEM, planPrompt } from "./lib/prompts";
+import type { ActiveAttack } from "./lib/types";
 import type { TriageAgent } from "./server";
 
 export type TriageParams = { caseId: string; vulnId: string };
 
-/** intake -> exposure analysis -> draft plan -> human approval */
+/** intake -> active attack check -> exposure analysis -> draft plan -> human approval */
 export class TriageWorkflow extends AgentWorkflow<TriageAgent, TriageParams> {
   async run(event: AgentWorkflowEvent<TriageParams>, step: AgentWorkflowStep) {
     const { caseId, vulnId } = event.payload;
@@ -34,13 +36,35 @@ export class TriageWorkflow extends AgentWorkflow<TriageAgent, TriageParams> {
       }
     );
 
+    let attack: ActiveAttack | null = null;
+    let attackGap: string | undefined;
+    const cveIds = [advisory.id, ...advisory.aliases].filter((id) => id.startsWith("CVE-"));
+    if (!cveIds.length) {
+      attackGap = "Active attacks were not checked, because this advisory has no CVE ID to look up.";
+    } else {
+      try {
+        attack = await step.do(
+          "check-active-attacks",
+          { retries: { limit: 1, delay: "2 seconds" }, timeout: "30 seconds" },
+          async () => findActiveAttack(cveIds)
+        );
+      } catch {
+        // The exposure result is still useful, so continue and say what is missing.
+        attackGap = "Active attacks were not checked, because CISA's list could not be read.";
+      }
+    }
+
     const exposure = await step.do("analyze-exposure", async () => {
       const result = analyzeExposure(inventory, advisory);
+      // Added after the analysis: a missing attack check must not change the verdict.
+      if (attackGap) result.gaps.unshift(attackGap);
       const { summary, aliases, sources } = advisory;
       await this.agent.updateCase(caseId, {
         status: result.verdict === "no_match" ? "closed_no_match" : "drafting",
         advisory: { summary, aliases, sources },
-        exposure: result
+        exposure: result,
+        attack: attack ?? undefined,
+        decideBy: decisionDeadline(result.verdict, attack, Date.now())
       });
       return result;
     });
@@ -57,7 +81,7 @@ export class TriageWorkflow extends AgentWorkflow<TriageAgent, TriageParams> {
           const { text } = await generateText({
             model: workersai(MODEL),
             system: PLAN_SYSTEM,
-            prompt: planPrompt(vulnId, advisory, exposure),
+            prompt: planPrompt(vulnId, advisory, exposure, attack),
             maxOutputTokens: 1200,
             temperature: 0.2
           });

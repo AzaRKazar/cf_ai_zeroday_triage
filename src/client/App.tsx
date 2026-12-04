@@ -265,6 +265,9 @@ const STATUSES: Record<CaseStatus, string> = {
 
 const FINDINGS = { affected: "Affected", not_affected: "Not affected", unknown: "Unknown" };
 
+const shortTime = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+
 /** Shows the model's bullet list without its Markdown symbols. */
 function Plan({ text }: { text: string }) {
   const lines = text.split("\n").map((line) => line.replace(/^\s*[*-]\s+/, "").replaceAll("**", "").trim());
@@ -290,10 +293,22 @@ function CaseCard({ item, decide }: { item: TriageCase; decide: (approved: boole
           <span key={item.status}>{STATUSES[item.status]}</span>
         </div>
         <strong key={headline}>{headline}</strong>
+        {item.decideBy && !item.decision && item.status !== "error" && (
+          <p className="urgent">
+            <b>Used in real attacks.</b>{" "}
+            {Date.parse(item.decideBy) > Date.now() ? "Decide by" : "Decision overdue since"} {shortTime(item.decideBy)}
+          </p>
+        )}
       </div>
       <div className="body">
         {item.advisory?.summary && <h2>{item.advisory.summary}</h2>}
         {item.error && <p>{item.error}</p>}
+        {item.attack && (
+          <p>
+            CISA has listed {item.attack.cveId} as exploited since {item.attack.listedOn}
+            {item.attack.ransomware && ", including in ransomware attacks"}.
+          </p>
+        )}
         {exposure && exposure.findings.length > 0 && (
           <ul>
             {exposure.findings.map((f, i) => (

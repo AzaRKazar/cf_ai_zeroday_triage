@@ -101,10 +101,13 @@ export class TriageAgent extends AIChatAgent<Env, AgentState> {
     return row && JSON.parse(row.data);
   }
 
+  /** Urgent cases that still need a decision come first, soonest deadline on top. Then newest first. */
   private listCases(): TriageCase[] {
-    return this.sql<{ data: string }>`SELECT data FROM cases ORDER BY created_at DESC LIMIT 20`.map((r) =>
-      JSON.parse(r.data)
-    );
+    return this.sql<{ data: string }>`
+      SELECT data, CASE
+        WHEN data ->> 'status' NOT IN ('approved', 'rejected', 'closed_no_match', 'error') THEN data ->> 'decideBy'
+      END AS deadline
+      FROM cases ORDER BY deadline IS NULL, deadline, created_at DESC LIMIT 20`.map((r) => JSON.parse(r.data));
   }
 
   /** Called by the Workflow over RPC. Not callable from the browser. */
@@ -220,13 +223,15 @@ export class TriageAgent extends AIChatAgent<Env, AgentState> {
         }
       }),
       list_cases: tool({
-        description: "List recent triage cases with status and verdict",
+        description: "List recent triage cases, most urgent first, with status, verdict, active attacks and deadline",
         inputSchema: z.object({}),
         execute: async () =>
           this.listCases().map((c) => ({
             vulnId: c.vulnId,
             status: c.status,
             verdict: c.exposure?.verdict,
+            activelyAttacked: Boolean(c.attack),
+            decideBy: c.decideBy,
             createdAt: c.createdAt
           }))
       }),
@@ -241,6 +246,8 @@ export class TriageAgent extends AIChatAgent<Env, AgentState> {
             status: found.status,
             error: found.error,
             verdict: found.exposure?.verdict,
+            activeAttack: found.attack,
+            decideBy: found.decideBy,
             findings: found.exposure?.findings.slice(0, 20),
             coverageGaps: found.exposure?.gaps,
             plan: found.plan?.text.slice(0, 3000),

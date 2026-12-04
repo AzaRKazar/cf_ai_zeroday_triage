@@ -81,11 +81,11 @@ export async function fetchAdvisory(vulnId: string, inventory: Component[]): Pro
     }
   }
 
-  const described = records.find((r) => r.summary || r.details) ?? primary;
+  const described = records.find((r) => r.details) ?? primary;
   return {
     id: primary.id,
     aliases,
-    summary: (described.summary ?? "").slice(0, 300),
+    summary: (records.find((r) => r.summary)?.summary ?? "").slice(0, 300),
     details: (described.details ?? "").slice(0, 4000),
     sources: records.map((r) => ({ id: r.id, url: `https://osv.dev/vulnerability/${r.id}`, modified: r.modified })),
     affected,

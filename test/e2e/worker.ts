@@ -7,6 +7,7 @@ import * as app from "../../dist/cf_ai_zeroday_triage/index.js";
 
 const FIXTURE = {
   id: "DEMO-2026-0001",
+  aliases: ["CVE-0000-0001"],
   summary: "Fixture advisory for the offline test (not a real vulnerability)",
   affected: [
     {
@@ -16,11 +17,23 @@ const FIXTURE = {
   ]
 };
 
+const CISA = { vulnerabilities: [{ cveID: "CVE-0000-0001", dateAdded: "2026-01-02" }] };
+let cisaDown = false;
+
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
+  if (url.startsWith("https://www.cisa.gov/")) {
+    return cisaDown ? new Response("", { status: 503 }) : Response.json(CISA);
+  }
   if (!url.startsWith("https://api.osv.dev/")) return realFetch(input, init);
-  return url.endsWith(FIXTURE.id) ? Response.json(FIXTURE) : new Response("", { status: 404 });
+  // DEMO-2026-0002 is the same advisory during a CISA outage.
+  const outage = url.endsWith("DEMO-2026-0002");
+  if (outage || url.endsWith(FIXTURE.id)) {
+    cisaDown = outage;
+    return Response.json({ ...FIXTURE, id: url.split("/").pop() });
+  }
+  return new Response("", { status: 404 });
 };
 
 // A plain in-process object, so arguments such as AbortSignal pass through as they do with the real binding.

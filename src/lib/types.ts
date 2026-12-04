@@ -49,6 +49,9 @@ export type Exposure = {
   gaps: string[];
 };
 
+/** An entry in CISA's catalog of known exploited vulnerabilities. */
+export type ActiveAttack = { cveId: string; listedOn: string; ransomware: boolean };
+
 export type CaseStatus =
   | "queued"
   | "fetching"
@@ -68,6 +71,9 @@ export type TriageCase = {
   updatedAt: string;
   advisory?: Pick<Advisory, "summary" | "aliases" | "sources">;
   exposure?: Exposure;
+  attack?: ActiveAttack;
+  /** Set only on urgent cases. */
+  decideBy?: string;
   plan?: { text: string; generatedBy: string };
   decision?: { approved: boolean; note: string; at: string };
   error?: string;

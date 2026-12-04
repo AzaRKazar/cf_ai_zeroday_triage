@@ -165,7 +165,7 @@ export class TriageAgent extends AIChatAgent<Env, AgentState> {
   }
 
   async onWorkflowError(_workflow: string, workflowId: string, error: string) {
-    this.updateCase(workflowId, { status: "error", error: error.slice(0, 500) });
+    this.updateCase(workflowId, { status: "error", error: error.replace(/^[A-Za-z]*Error: /, "").slice(0, 500) });
   }
 
   private publish() {

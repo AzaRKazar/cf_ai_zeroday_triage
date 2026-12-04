@@ -139,6 +139,26 @@ Yes, push it
 
 The assistant committed the active attacks feature and pushed it.
 
+### Prompt 12 (2026-12-04)
+
+A screenshot of the "Create application" menu in the Cloudflare dashboard, with no text. The assistant explained that deploying was optional and offered to do it.
+
+### Prompt 13 (2026-12-04)
+
+````text
+Yes, put it online
+````
+
+The assistant deployed the app to Cloudflare Workers and checked the live site in a browser.
+
+### Prompt 14 (2026-12-04)
+
+````text
+Yes, push it
+````
+
+The assistant pushed the README with the demo link.
+
 <!-- Add every later prompt below, verbatim, as you keep working on the project. -->
 
 ## Runtime prompts used by the application

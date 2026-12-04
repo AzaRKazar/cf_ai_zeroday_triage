@@ -2,6 +2,8 @@
 
 An AI-assisted vulnerability triage agent on Cloudflare. Record what your services depend on, give it a CVE or GHSA ID, and it answers: **are we exposed, how do we know, what could we not check, and what should we do?**
 
+**Live demo:** https://cf-ai-zeroday-triage.azarudeen-allabaksh.workers.dev
+
 ## Assignment components
 
 | Requirement | Implementation |

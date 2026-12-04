@@ -16,4 +16,4 @@ Optional assignment for Cloudflare's Zero Day Engineer application. It must have
 - Checked by hand: live OSV lookups for lodash (GHSA and CVE IDs) and Log4Shell.
 - Checked by hand with real Llama 3.3: chat tool calls, plan drafting, approval, and state after a reload.
 - `src/lib/ai-stream.ts` works around doubled stream output in workers-ai-provider 4.0.1. Remove it once the library is fixed.
-- Not yet done: optional deploy.
+- Deployed to Cloudflare Workers with `npm run deploy`. Redeploy after changing the app.

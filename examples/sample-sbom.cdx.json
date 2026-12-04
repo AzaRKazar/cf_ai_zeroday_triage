@@ -1,0 +1,10 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "metadata": { "component": { "type": "application", "name": "checkout-api" } },
+  "components": [
+    { "type": "library", "name": "lodash", "version": "4.17.20", "purl": "pkg:npm/lodash@4.17.20" },
+    { "type": "library", "name": "zod", "version": "3.23.8", "purl": "pkg:npm/zod@3.23.8" },
+    { "type": "library", "name": "vendored-blob", "version": "unknown" }
+  ]
+}

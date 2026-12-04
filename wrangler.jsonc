@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-ai-zeroday-triage",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "ai": { "binding": "AI", "remote": true },
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/agents/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "TriageAgent", "class_name": "TriageAgent" }]
+  },
+  "workflows": [
+    { "name": "triage-workflow", "binding": "TRIAGE_WORKFLOW", "class_name": "TriageWorkflow" }
+  ],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TriageAgent"] }],
+  "observability": { "enabled": true }
+}

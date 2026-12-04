@@ -1,0 +1,9 @@
+{
+  "name": "triage-e2e",
+  "main": "worker.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": { "bindings": [{ "name": "TriageAgent", "class_name": "TriageAgent" }] },
+  "workflows": [{ "name": "triage-e2e-workflow", "binding": "TRIAGE_WORKFLOW", "class_name": "TriageWorkflow" }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TriageAgent"] }]
+}

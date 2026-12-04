@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --line: color-mix(in srgb, currentColor 18%, transparent);
+  --accent: #f6821f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  align-items: start;
+}
+header, main > .notice { grid-column: 1 / -1; }
+h1 { margin: 0; font-size: 1.5rem; }
+h2 { font-size: 1.1rem; }
+h3 { margin: 0; font-size: 1rem; }
+input, select, button { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+button { background: var(--accent); color: #111; border-color: transparent; cursor: pointer; }
+button.secondary { background: transparent; color: inherit; border-color: var(--line); }
+button:disabled { opacity: 0.5; cursor: default; }
+.row { display: flex; gap: 8px; margin: 8px 0; }
+.row input { flex: 1; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.messages { height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.message { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message p { margin: 0; }
+.message.user { align-self: flex-end; }
+.message code { display: block; opacity: 0.6; font-size: 0.8rem; }
+article { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 12px 0; overflow-wrap: anywhere; }
+.badge { font-size: 0.8rem; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; }
+.badge.exposed { border-color: #d33; color: #d33; }
+.badge.inconclusive { border-color: var(--accent); color: var(--accent); }
+pre { white-space: pre-wrap; font-size: 0.85rem; }
+.muted { opacity: 0.65; }
+.notice { border-left: 3px solid var(--accent); padding-left: 8px; }
+.upload { display: block; margin: 12px 0; }
+.upload input { display: block; margin-top: 4px; width: 100%; }
+.inventory { list-style: none; padding: 0; max-height: 300px; overflow-y: auto; }
+.inventory li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
